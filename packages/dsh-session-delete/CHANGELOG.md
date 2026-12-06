@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.1.0
+
+### Fixed
+
+- A deleted session no longer comes back as an archived one. Version 1.0.3 wrote the workspace storage domain directly, which left `ctx.workspaceRegistry` caching the session as archived and still in its workspace: a page reload showed it again, and the next archive or pin of any session wrote it back to disk. All workspace, archive, and pin changes now go through the registry.
+- Deleting such a leftover session no longer fails with "not found"; it clears the session from the registry.
+- A move that Windows briefly refuses with `EPERM`/`EBUSY`/`EACCES` is retried for about 1.5 s instead of failing at once.
+
+### Changed
+
+- A session opened since DSH started stays archived after the delete and is released on the next start, because DSH keeps its in-memory runtime until the process exits.
+- Each delete logs the time of every phase, so a slow delete shows where the time goes.
+
+## 1.0.3
+
+- First release from this repository (2026-12-06).
