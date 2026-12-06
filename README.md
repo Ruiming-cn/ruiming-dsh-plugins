@@ -9,7 +9,7 @@ releases.
 | [`dsh-turn-notify`](packages/dsh-turn-notify) | Windows toast when the agent needs you — approval, question or plan review — and when a turn ends, with per-kind switches in Settings. | Windows |
 | [`dsh-better-at`](packages/dsh-better-at) | Custom `@` search scope for the DSH Web composer: cached file/session indexes, archived and stale-session filters, subagent scoping, flat/tree paths, native mention insertion preserved. | DSH Web |
 | [`dsh-session-delete`](packages/dsh-session-delete) | A **Delete session** row in every session menu: archives the session, moves its stored log into `session-trash`, and removes it from the workspaces. | DSH Web / Desktop |
-| [`dsh-scnu-access`](packages/dsh-scnu-access) | SCNU library off-campus access: one persistent visible Chrome, CARSI and WebVPN routes, explicit human handoff for login and human checks. | Windows + Chrome + Python 3.12 + Playwright |
+| [`dsh-library-access`](packages/dsh-library-access) | Off-campus library full-text access as a general method: one JSON profile per institution (SCNU built in; CARSI/Shibboleth federation, WebVPN/EZproxy proxies), one persistent visible Chrome, auto-login with an account stored once from a terminal, captchas handed back to you. | Windows + Chrome + Python 3.12 + Playwright |
 
 ## Install
 
@@ -26,17 +26,19 @@ dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plu
 # Delete session menu row
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.0.3/dsh-session-delete-1.0.3.tgz
 
-# SCNU library full-text access
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.1/dsh-scnu-access-0.1.1.tgz
+# Library full-text access (institution profiles)
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz
 ```
 
 A local checkout works too: point `dsh plugin add` at the package directory, for
 example `packages/dsh-better-at`. The `Plugins` page in the DSH GUI installs the
 same directories.
 
-`dsh-scnu-access` additionally needs a visible Chrome, the system Python 3.12
-with Playwright installed, and a SCNU account for CARSI or WebVPN. It never
-reads or stores the password; login and human checks are handed back to you.
+`dsh-library-access` additionally needs Windows, a visible Chrome, and the
+system Python 3.12 with Playwright installed. You store your library account
+once in a terminal (Windows Credential Manager); the plugin types it only into
+the login hosts its institution profile allows, and hands captchas back to you.
+It replaces `dsh-scnu-access`: uninstall that one first.
 
 ## Layout
 
@@ -45,7 +47,7 @@ packages/
 ├─ dsh-turn-notify/      TypeScript host + client; lib/ is committed
 ├─ dsh-better-at/        TypeScript host Remote + client; lib/ is committed
 ├─ dsh-session-delete/   Host route + client menu row
-└─ dsh-scnu-access/      Host tools + Python/Playwright runners
+└─ dsh-library-access/   Host tools + Python/Playwright runners + institution profiles
 ```
 
 Every package has its own `package.json`, `package-lock.json`, tests and README.
@@ -62,8 +64,8 @@ npm run check
 `npm run check` is the package's own gate (build, typecheck and/or tests). The
 two TypeScript packages commit `lib/`, and CI fails when a rebuild changes it.
 
-CI runs one matrix job per package on Node.js 24. The SCNU package's Python
-helpers are only syntax-checked there; a real fetch needs Windows.
+CI runs one matrix job per package on Node.js 24. The library package's Python
+helpers are syntax-checked and their unit tests run there; a real fetch needs Windows.
 
 ## Releases
 
@@ -80,5 +82,5 @@ tarball attached. See [RELEASING.md](RELEASING.md).
 
 `dsh-turn-notify` and `dsh-better-at` were imported with their full commit
 history from their former standalone repositories. `dsh-session-delete` and
-`dsh-scnu-access` were developed locally and start their history here. This
+`dsh-library-access` (formerly `dsh-scnu-access`) were developed locally and start their history here. This
 repository is the source of truth for all four.

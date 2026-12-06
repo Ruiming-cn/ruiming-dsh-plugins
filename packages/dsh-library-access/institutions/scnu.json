@@ -1,0 +1,30 @@
+{
+  "id": "scnu",
+  "name": "华南师范大学",
+  "searchName": "South China Normal University",
+  "home": "https://lib.scnu.edu.cn/",
+  "routes": [
+    {
+      "id": "carsi",
+      "kind": "federated",
+      "loginUrl": "https://ds.carsi.edu.cn/Shibboleth.sso/Login?entityID=https://idp.scnu.edu.cn/idp/shibboleth&target=https%3A%2F%2Fds.carsi.edu.cn%2Fwxds",
+      "loggedIn": {
+        "urlIncludes": ["ds.carsi.edu.cn"],
+        "urlExcludes": ["/login", "Shibboleth.sso"]
+      },
+      "form": { "hosts": ["sso.scnu.edu.cn"] }
+    },
+    {
+      "id": "vpn",
+      "kind": "proxy",
+      "loginUrl": "https://libvpn.scnu.edu.cn/portal/#!/login",
+      "rewrite": "{scheme}://{host_dash}-s.libvpn.scnu.edu.cn:20080{path_query}",
+      "proxyHost": "libvpn.scnu.edu.cn",
+      "loggedIn": {
+        "urlExcludes": ["#!/login"],
+        "textExcludes": ["密码"]
+      },
+      "form": { "hosts": ["libvpn.scnu.edu.cn"] }
+    }
+  ]
+}
