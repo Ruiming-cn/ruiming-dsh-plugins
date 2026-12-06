@@ -8,11 +8,12 @@
   "types": "lib/types/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ruiming-cn/dsh-turn-notify.git"
+    "url": "git+https://github.com/Ruiming-cn/ruiming-dsh-plugins.git",
+    "directory": "packages/dsh-turn-notify"
   },
-  "homepage": "https://github.com/Ruiming-cn/dsh-turn-notify#readme",
+  "homepage": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-turn-notify#readme",
   "bugs": {
-    "url": "https://github.com/Ruiming-cn/dsh-turn-notify/issues"
+    "url": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/issues"
   },
   "publishConfig": {
     "access": "public"

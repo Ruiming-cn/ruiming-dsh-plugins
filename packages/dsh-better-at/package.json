@@ -5,11 +5,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ruiming-cn/dsh-better-at.git"
+    "url": "git+https://github.com/Ruiming-cn/ruiming-dsh-plugins.git",
+    "directory": "packages/dsh-better-at"
   },
-  "homepage": "https://github.com/Ruiming-cn/dsh-better-at#readme",
+  "homepage": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-better-at#readme",
   "bugs": {
-    "url": "https://github.com/Ruiming-cn/dsh-better-at/issues"
+    "url": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/issues"
   },
   "publishConfig": {
     "access": "public"

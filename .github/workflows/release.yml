@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/*/package-lock.json
+      - name: Resolve package and version from the tag
+        id: meta
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          pkg="${tag%-v*}"
+          version="${tag##*-v}"
+          dir="packages/${pkg}"
+          test -d "${dir}" || { echo "No package directory: ${dir}"; exit 1; }
+          node -e "const p = require('./${dir}/package.json'); if (p.version !== '${version}') { console.error('Tag version ${version} does not match package version ' + p.version); process.exit(1); }"
+          echo "package=${pkg}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if [ -f "${dir}/tsconfig.json" ]; then echo "typescript=true" >> "$GITHUB_OUTPUT"; else echo "typescript=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install and check
+        working-directory: packages/${{ steps.meta.outputs.package }}
+        run: |
+          npm ci
+          npm run check
+      - name: Fail when the committed build output is stale
+        if: steps.meta.outputs.typescript == 'true'
+        working-directory: .
+        run: git diff --exit-code -- packages/${{ steps.meta.outputs.package }}/lib/
+      - name: Pack
+        working-directory: packages/${{ steps.meta.outputs.package }}
+        run: npm pack
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          pkg="${{ steps.meta.outputs.package }}"
+          version="${{ steps.meta.outputs.version }}"
+          tag="${GITHUB_REF_NAME}"
+          asset="packages/${pkg}/${pkg}-${version}.tgz"
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/${pkg}-${version}.tgz"
+          cat > release-notes.md <<EOF
+          ${pkg} ${version} from the Ruiming's dsh plugins monorepo.
+
+          Install:
+
+          \`\`\`powershell
+          dsh plugin --profile <profile> add ${url}
+          \`\`\`
+          EOF
+          gh release create "${tag}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --verify-tag \
+            --title "${pkg} v${version}" \
+            --notes-file release-notes.md \
+            "${asset}"

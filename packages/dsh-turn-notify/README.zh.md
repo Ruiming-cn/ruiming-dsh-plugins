@@ -22,13 +22,13 @@
 ## 安装
 
 ```powershell
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/dsh-turn-notify/releases/download/v1.0.0/dsh-turn-notify-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.0/dsh-turn-notify-1.0.0.tgz
 ```
 
-或从本地检出安装：
+或从 monorepo 检出安装：
 
 ```powershell
-dsh plugin --profile <profile> add D:\path\to\dsh-turn-notify
+dsh plugin --profile <profile> add D:\path\to\ruiming-dsh-plugins\packages\dsh-turn-notify
 ```
 
 安装后重启 GUI，启动日志会出现一行：

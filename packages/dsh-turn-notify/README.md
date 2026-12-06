@@ -28,13 +28,13 @@ ends because you stopped it says so instead of pretending something failed.
 ## Install
 
 ```powershell
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/dsh-turn-notify/releases/download/v1.0.0/dsh-turn-notify-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.0/dsh-turn-notify-1.0.0.tgz
 ```
 
-Or from a checkout:
+Or from a checkout of the monorepo:
 
 ```powershell
-dsh plugin --profile <profile> add D:\path\to\dsh-turn-notify
+dsh plugin --profile <profile> add D:\path\to\ruiming-dsh-plugins\packages\dsh-turn-notify
 ```
 
 Restart the GUI after installing. The startup log shows one line:

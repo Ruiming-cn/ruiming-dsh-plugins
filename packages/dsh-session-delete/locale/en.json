@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Delete session",
+    "description": "Adds a “Delete session” row to every session’s “…” menu: the stored log moves into the session-trash folder next to the sessions root, and the session leaves its workspace. A session whose work is still running is refused; deleting the one you are viewing closes its view first."
+  }
+}

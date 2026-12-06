@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - dsh-turn-notify
+          - dsh-better-at
+          - dsh-session-delete
+          - dsh-scnu-access
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Fail when the committed build output is stale
+        if: matrix.package == 'dsh-turn-notify' || matrix.package == 'dsh-better-at'
+        working-directory: .
+        run: git diff --exit-code -- packages/${{ matrix.package }}/lib/
+      - name: Compile the Python helpers
+        if: matrix.package == 'dsh-scnu-access'
+        working-directory: .
+        run: python3 -m py_compile packages/dsh-scnu-access/lib/*.py
+      - run: npm pack --dry-run

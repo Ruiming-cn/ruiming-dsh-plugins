@@ -2,10 +2,10 @@
 
 > 为 DeepSeek Harness Web 输入框 `@` 功能提供快速引用加速。
 
-[![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/dsh-better-at)
+[![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-better-at)
 [![Awesome DSH Plugin](https://img.shields.io/badge/Awesome-DSH_Plugin-ff69b4?style=flat-square)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Ruiming-cn/dsh-better-at?style=flat-square)](https://github.com/Ruiming-cn/dsh-better-at/releases)
+[![Release](https://img.shields.io/badge/release-v0.3.0-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.0)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 `dsh-better-at` 保留 DSH 原生 `@` 引用行为——分层的工作区文件/文件夹引用与 DSH 会话引用——同时消除每次按键都请求 Host 的瓶颈。
@@ -54,19 +54,13 @@ DSH Host betterAt Remote
 从预构建的 Release 包安装（无需构建）：
 
 ```powershell
-dsh plugin --profile web add https://github.com/Ruiming-cn/dsh-better-at/releases/download/v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
 ```
 
-从 GitHub 源码安装（`lib/` 已提交，安装时不触发构建）：
+从 monorepo 检出安装（`lib/` 已提交，安装时不触发构建）：
 
 ```powershell
-dsh plugin --profile web add github:Ruiming-cn/dsh-better-at
-```
-
-从本地仓库安装：
-
-```powershell
-dsh plugin --profile web add .
+dsh plugin --profile web add D:\path\to\ruiming-dsh-plugins\packages\dsh-better-at
 ```
 
 安装后重启 `dsh web`。

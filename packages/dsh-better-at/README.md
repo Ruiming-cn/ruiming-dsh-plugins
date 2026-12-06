@@ -2,10 +2,10 @@
 
 > Fast `@` file/session reference caching for the DeepSeek Harness Web GUI.
 
-[![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/dsh-better-at)
+[![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-better-at)
 [![Awesome DSH Plugin](https://img.shields.io/badge/Awesome-DSH_Plugin-ff69b4?style=flat-square)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Ruiming-cn/dsh-better-at?style=flat-square)](https://github.com/Ruiming-cn/dsh-better-at/releases)
+[![Release](https://img.shields.io/badge/release-v0.3.0-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.0)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 `dsh-better-at` keeps the native DSH `@` reference behavior — hierarchical
@@ -83,19 +83,13 @@ DSH Host betterAt Remote
 From the prebuilt release tarball (no build step):
 
 ```powershell
-dsh plugin --profile web add https://github.com/Ruiming-cn/dsh-better-at/releases/download/v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
 ```
 
-From GitHub source (`lib/` is committed, so no build runs on install):
+From a monorepo checkout (`lib/` is committed, so no build runs on install):
 
 ```powershell
-dsh plugin --profile web add github:Ruiming-cn/dsh-better-at
-```
-
-From a local checkout:
-
-```powershell
-dsh plugin --profile web add .
+dsh plugin --profile web add D:\path\to\ruiming-dsh-plugins\packages\dsh-better-at
 ```
 
 Restart `dsh web` after installation.

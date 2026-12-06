@@ -1,0 +1,53 @@
+{
+  "name": "dsh-session-delete",
+  "version": "1.0.3",
+  "private": true,
+  "description": "Delete sessions from the session menu: the stored log moves into a session-trash folder and the session leaves its workspace.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ruiming-cn/ruiming-dsh-plugins.git",
+    "directory": "packages/dsh-session-delete"
+  },
+  "homepage": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-session-delete#readme",
+  "bugs": {
+    "url": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "scripts": {
+    "test": "node --test test/host.test.mjs test/client.test.mjs",
+    "check": "npm test",
+    "pack:local": "pnpm pack --pack-destination .."
+  }
+}
