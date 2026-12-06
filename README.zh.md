@@ -6,7 +6,7 @@
 |---|---|---|
 | [`dsh-turn-notify`](packages/dsh-turn-notify) | 需要你介入（审批、提问、计划审阅）或轮次结束时弹 Windows 通知，设置里可按类型开关。 | Windows |
 | [`dsh-better-at`](packages/dsh-better-at) | DSH Web 输入框 `@` 的自定义搜索范围：缓存文件/会话索引，过滤归档与陈旧会话、限定子智能体、平铺/树形路径，保留原生 mention 插入。 | DSH Web |
-| [`dsh-session-delete`](packages/dsh-session-delete) | 会话菜单里的**删除会话**：先归档，再把存储日志移入 `session-trash`，并从各工作区移除。 | DSH Web / Desktop |
+| [`dsh-session-delete`](packages/dsh-session-delete) | 会话菜单里的**删除会话**：把存储日志移入 `session-trash`，并通过工作区 registry 把会话从工作区、归档和置顶中移除。 | DSH Web / Desktop |
 | [`dsh-library-access`](packages/dsh-library-access) | 图书馆校外访问取全文的通用方法：每所机构一份 JSON profile（内置华师；支持 CARSI/Shibboleth 联邦认证与 WebVPN/EZproxy 代理），一个常驻可见 Chrome，账号在终端录入一次后自动登录，验证码交还给人。 | Windows + Chrome + Python 3.12 + Playwright |
 
 ## 安装
@@ -21,7 +21,7 @@ dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plu
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
 
 # 删除会话菜单项
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.0.3/dsh-session-delete-1.0.3.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.0/dsh-session-delete-1.1.0.tgz
 
 # 华师图书馆全文访问
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz

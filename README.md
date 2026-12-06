@@ -8,7 +8,7 @@ releases.
 |---|---|---|
 | [`dsh-turn-notify`](packages/dsh-turn-notify) | Windows toast when the agent needs you — approval, question or plan review — and when a turn ends, with per-kind switches in Settings. | Windows |
 | [`dsh-better-at`](packages/dsh-better-at) | Custom `@` search scope for the DSH Web composer: cached file/session indexes, archived and stale-session filters, subagent scoping, flat/tree paths, native mention insertion preserved. | DSH Web |
-| [`dsh-session-delete`](packages/dsh-session-delete) | A **Delete session** row in every session menu: archives the session, moves its stored log into `session-trash`, and removes it from the workspaces. | DSH Web / Desktop |
+| [`dsh-session-delete`](packages/dsh-session-delete) | A **Delete session** row in every session menu: moves the stored log into `session-trash` and removes the session from its workspace, the archive, and the pins through the workspace registry. | DSH Web / Desktop |
 | [`dsh-library-access`](packages/dsh-library-access) | Off-campus library full-text access as a general method: one JSON profile per institution (SCNU built in; CARSI/Shibboleth federation, WebVPN/EZproxy proxies), one persistent visible Chrome, auto-login with an account stored once from a terminal, captchas handed back to you. | Windows + Chrome + Python 3.12 + Playwright |
 
 ## Install
@@ -24,7 +24,7 @@ dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plu
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
 
 # Delete session menu row
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.0.3/dsh-session-delete-1.0.3.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.0/dsh-session-delete-1.1.0.tgz
 
 # Library full-text access (institution profiles)
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz
