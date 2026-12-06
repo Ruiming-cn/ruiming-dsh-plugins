@@ -129,7 +129,7 @@ const paperOutput = {
     route: { type: "string" },
     paper: { type: "object", additionalProperties: true },
     file: { type: "object", additionalProperties: true },
-    attempts: { type: "array", additionalProperties: true },
+    attempts: { type: "array", items: { type: "object", additionalProperties: true } },
     message: { type: "string" },
   },
   additionalProperties: true,

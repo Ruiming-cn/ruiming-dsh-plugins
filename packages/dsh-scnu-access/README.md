@@ -40,7 +40,7 @@ Harness 插件：用一个**常驻的可见 Chrome 窗口**走华南师范大学
 ## 安装
 
 ```powershell
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.0/dsh-scnu-access-0.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.1/dsh-scnu-access-0.1.1.tgz
 ```
 
 或从 monorepo 检出安装：

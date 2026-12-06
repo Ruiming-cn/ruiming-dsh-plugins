@@ -27,7 +27,7 @@ dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plu
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.0.3/dsh-session-delete-1.0.3.tgz
 
 # SCNU library full-text access
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.0/dsh-scnu-access-0.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.1/dsh-scnu-access-0.1.1.tgz
 ```
 
 A local checkout works too: point `dsh plugin add` at the package directory, for

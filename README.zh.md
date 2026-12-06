@@ -24,7 +24,7 @@ dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plu
 dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.0.3/dsh-session-delete-1.0.3.tgz
 
 # 华师图书馆全文访问
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.0/dsh-scnu-access-0.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-scnu-access-v0.1.1/dsh-scnu-access-0.1.1.tgz
 ```
 
 也可以从本地检出安装：把 `dsh plugin add` 指向包目录，例如 `packages/dsh-better-at`。DSH GUI 的“插件”页同样可以安装这些目录。

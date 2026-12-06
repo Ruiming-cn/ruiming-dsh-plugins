@@ -1,6 +1,6 @@
 {
   "name": "dsh-scnu-access",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "SCNU library off-campus access for DeepSeek Harness: one persistent visible Chrome, two routes (CARSI federation and WebVPN), explicit human handoff for login and human checks.",
