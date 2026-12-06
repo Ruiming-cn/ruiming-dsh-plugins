@@ -273,7 +273,7 @@ export function apply(ctx) {
     {
       name: "library_fetch",
       description:
-        "Get a paper as PDF and save it under the workspace references/ directory. Give a DOI, an article URL or a title. Open access (arXiv, OpenAlex, publisher citation_pdf_url) is tried first; then the institution's routes in profile order (route=auto) or the one route given. A route logs in by itself with the stored account. Returns status downloaded / needs-login / login-failed / needs-human / paywalled with the attempts it made; report a non-downloaded status to the user instead of calling again in a loop. One file per call; never batch.",
+        "Get a paper as PDF and save it under the workspace references/ directory. Give a DOI (preferred), an article URL, or a title. A URL that is itself a PDF is saved directly; then open access (arXiv, OpenAlex, publisher citation_pdf_url) is tried; then the institution's routes in profile order (route=auto) or the one route given. A route logs in by itself with the stored account; a route that cannot be reached is recorded as `failed` and the next route still runs. A title must name exactly one paper: a title shorter than three words, one matched by several different papers, or one with no close match returns `not-found` with the candidates instead of downloading anything — ask the user which one, or use its DOI. Returns status downloaded / not-found / needs-login / login-failed / needs-human / paywalled / failed with the attempts it made; report a non-downloaded status to the user instead of calling again in a loop. One file per call; never batch.",
       parameters: {
         type: "object",
         properties: {
@@ -324,7 +324,7 @@ export function apply(ctx) {
     {
       name: "library_stop",
       description:
-        "Close the persistent library Chrome window and clear its stop file. Use it only when the user asks to shut the library browser down; the next library tool call starts a fresh window.",
+        "Close the persistent library Chrome window. Waits up to 15 s for the browser host to exit and reports `stopped`; the stop request is removed once the host is gone. Use it only when the user asks to shut the library browser down; the next library tool call starts a fresh window.",
       parameters: { type: "object", properties: {}, additionalProperties: false },
       output: { schema: resultOutput, render: renderJson },
       isConcurrencySafe: () => false,

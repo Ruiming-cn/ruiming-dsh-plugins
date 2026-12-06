@@ -18,7 +18,7 @@ DeepSeek Harness 插件：通过**所在机构的校外访问路线**获取付�
 | `library_open` | 在共享窗口里打开 URL，并回报标题、片段、是否验证页或付费墙。传入代理路线（例如 `route=vpn`）时，会先把 URL 改写到该代理。 |
 | `library_state` | 只读取当前页状态，不导航。 |
 | `library_login` | 把窗口置前并打开路线的登录页：有保存的账号就自动填写，验证码留给人，然后等待登录完成。 |
-| `library_fetch` | 获取一篇文献的 PDF，存到 `references/`。先试开放获取，再按 profile 顺序走机构路线（`route=auto`），或只走指定路线。 |
+| `library_fetch` | 获取一篇文献的 PDF，存到 `references/`。给的链接本身是 PDF 时直接保存；否则先试开放获取，再按 profile 顺序走机构路线（`route=auto`），或只走指定路线。按标题检索时，只有能确定唯一一篇才下载。 |
 | `library_stop` | 显式关闭共享窗口（只在用户要求时使用）。 |
 
 `library_fetch` 返回的状态与应对：
@@ -26,10 +26,12 @@ DeepSeek Harness 插件：通过**所在机构的校外访问路线**获取付�
 | status | 应对 |
 |---|---|
 | `downloaded` | 完成。 |
+| `not-found` | 按标题没能确定唯一的一篇文献（标题太短、多篇同名或没有足够吻合的）：返回里有候选列表，请改用 DOI 或更完整的标题。 |
 | `needs-login` | 没有保存账号：按 `library_setup` 给出的命令在终端录入；或调 `library_login` 在窗口里手动登录。 |
 | `login-failed` | 保存的账号被拒绝，该路线 15 分钟内不再自动尝试：重新录入账号，或手动登录。 |
 | `needs-human` | 验证码、二次验证或出版社人机验证：在窗口里完成后再调用一次。 |
 | `paywalled` | 机构没有该资源的权限，或页面上没有 PDF 入口。 |
+| `failed` | 路线打不开（网络错误等）；`route=auto` 会继续尝试下一条，每条的结果都在 `attempts` 里。 |
 
 ## 在终端录入账号
 

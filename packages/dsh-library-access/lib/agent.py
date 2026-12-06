@@ -20,6 +20,7 @@ Requests:
 from __future__ import annotations
 
 import base64
+import difflib
 import hashlib
 import json
 import os
@@ -45,6 +46,14 @@ STOP = STORE / "browser.stop"
 PORT = int((os.environ.get("LIBRARY_ACCESS_PORT") or "9333").strip())
 CDP = f"http://127.0.0.1:{PORT}"
 AUTOLOGIN_COOLDOWN_SECONDS = 15 * 60
+# Title matching: a candidate must score this high, and among several matching works the
+# most cited one wins only with this many times the citations of the next.
+MIN_TITLE_SCORE = 0.9
+MIN_TITLE_TOKENS = 3
+CITATION_DOMINANCE = 5
+TITLE_STOPWORDS = frozenset("a an and are as at be by for from in is of on or the to via with".split())
+CJK = "぀-ヿ㐀-䶿一-鿿가-힯"
+TITLE_TOKEN_RE = re.compile(rf"[{CJK}]|[^\W_{CJK}]+")
 
 CHALLENGE_RE = re.compile(
     r"Just a moment|Performing security verification|安全验证|验证您不是自动程序"
@@ -206,20 +215,147 @@ def openalex(doi: str) -> dict[str, Any]:
     }
 
 
-def crossref_title(title: str) -> dict[str, Any]:
-    query = urllib.parse.urlencode({"query.bibliographic": title, "rows": 3})
-    data = get_json(f"https://api.crossref.org/works?{query}")
-    items = (data.get("message") or {}).get("items") or []
-    for item in items:
-        doi = item.get("DOI") or ""
-        if doi:
-            return crossref(doi)
-    return {}
+def title_tokens(text: str) -> list[str]:
+    """Lowercase words without markup or punctuation; each CJK character is a token of its own."""
+    plain = re.sub(r"<[^>]+>", " ", text or "")  # Crossref titles carry JATS markup such as <i>
+    return TITLE_TOKEN_RE.findall(plain.lower())
+
+
+def title_score(wanted: list[str], candidate: list[str]) -> float:
+    """1.0 for the same title; 0 when a significant requested word is missing; else word-order similarity."""
+    if wanted == candidate:
+        return 1.0
+    if not {token for token in wanted if token not in TITLE_STOPWORDS} <= set(candidate):
+        return 0.0
+    return difflib.SequenceMatcher(None, wanted, candidate).ratio()
+
+
+def search_json(url: str) -> tuple[dict[str, Any], str]:
+    """A search API's JSON answer, or why the source is unavailable (network error, HTTP status)."""
+    try:
+        status, _content_type, body = http_get(url)
+    except Failure as error:
+        return {}, error.message
+    if status >= 400:
+        return {}, f"HTTP {status}"
+    try:
+        return json.loads(body.decode("utf-8", "replace")), ""
+    except json.JSONDecodeError:
+        return {}, "the answer is not JSON"
+
+
+def title_candidates(title: str) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """The top title-search hits of Crossref and OpenAlex in one shape, and the sources that could not answer.
+
+    One source failing leaves the other's candidates; the caller reports the
+    gap. Both failing is a network failure, not an empty search.
+    """
+    candidates = []
+    unavailable = {}
+    crossref_query = urllib.parse.urlencode({"query.title": title, "rows": 5})
+    crossref_answer, unavailable["crossref"] = search_json(f"https://api.crossref.org/works?{crossref_query}")
+    for item in (crossref_answer.get("message") or {}).get("items") or []:
+        if not item.get("DOI") or not item.get("title"):
+            continue
+        authors = item.get("author") or [{}]
+        candidates.append(
+            {
+                "title": re.sub(r"\s+", " ", item["title"][0]).strip(),
+                "doi": item["DOI"],
+                "year": ((item.get("issued") or {}).get("date-parts") or [[None]])[0][0],
+                "firstAuthor": (authors[0].get("family") or "").lower(),
+                "citations": item.get("is-referenced-by-count") or 0,
+                "source": "crossref",
+            }
+        )
+    # A comma separates OpenAlex filters, so it cannot stay inside the searched title.
+    openalex_query = urllib.parse.urlencode({"filter": f"title.search:{title.replace(',', ' ')}", "per-page": 5})
+    openalex_answer, unavailable["openalex"] = search_json(f"https://api.openalex.org/works?{openalex_query}")
+    for work in openalex_answer.get("results") or []:
+        if not work.get("doi") or not work.get("title"):
+            continue
+        authorships = work.get("authorships") or [{}]
+        name = ((authorships[0].get("author") or {}).get("display_name") or "").split()
+        candidates.append(
+            {
+                "title": work["title"],
+                "doi": resolve_doi(work["doi"]),
+                "year": work.get("publication_year"),
+                "firstAuthor": name[-1].lower() if name else "",
+                "citations": work.get("cited_by_count") or 0,
+                "source": "openalex",
+            }
+        )
+    unavailable = {source: reason for source, reason in unavailable.items() if reason}
+    if len(unavailable) == 2:
+        raise Failure("NETWORK", f"title search is unavailable: {unavailable}")
+    return candidates, unavailable
+
+
+def find_by_title(title: str) -> dict[str, Any]:
+    """Search a title: `match` (the one work it names, or None), the best `candidates`,
+    the `reason` there is no match, and the search sources that were `unavailable`.
+
+    A title shorter than MIN_TITLE_TOKENS never matches: many works share a
+    one- or two-word title, and a single hit among the top results proves
+    nothing. Otherwise a candidate must carry every significant requested word
+    in nearly the same order. Records of one work (same title and first
+    author, e.g. a preprint and its reprints) count once. Several works passing
+    is a match only when one is cited at least CITATION_DOMINANCE times as
+    often as the rest; otherwise it is ambiguous.
+    """
+    wanted = title_tokens(title)
+    candidates, unavailable = title_candidates(title)
+    scored = sorted(
+        ({**candidate, "score": round(title_score(wanted, title_tokens(candidate["title"])), 2)} for candidate in candidates),
+        key=lambda candidate: (-candidate["score"], -candidate["citations"]),
+    )
+    search = {"match": None, "candidates": scored[:5], "reason": "", "unavailable": unavailable}
+    if len(wanted) < MIN_TITLE_TOKENS:
+        return {**search, "reason": "too-short"}
+    works: dict[tuple[str, str], dict[str, Any]] = {}
+    for candidate in scored:
+        if candidate["score"] < MIN_TITLE_SCORE:
+            continue
+        key = (" ".join(title_tokens(candidate["title"])), candidate["firstAuthor"])
+        if key not in works or candidate["citations"] > works[key]["citations"]:
+            works[key] = candidate
+    ranked = sorted(works.values(), key=lambda candidate: -candidate["citations"])
+    if not ranked:
+        return {**search, "reason": "no-match"}
+    if len(ranked) == 1 or ranked[0]["citations"] >= CITATION_DOMINANCE * max(ranked[1]["citations"], 1):
+        return {**search, "match": ranked[0]}
+    return {**search, "reason": "ambiguous"}
+
+
+def title_not_found(title: str, search: dict[str, Any]) -> dict[str, Any]:
+    candidates = search["candidates"]
+    listing = "; ".join(f"{c['title']} (doi:{c['doi']}, {c['year']}, 相似度 {c['score']})" for c in candidates) or "无"
+    problem = {
+        "too-short": "标题太短，可能对应很多篇文献",
+        "ambiguous": "多篇不同的文献同名，无法确定是哪一篇",
+        "no-match": "没有标题足够吻合的文献",
+    }[search["reason"]]
+    gaps = "".join(f"（{source} 检索不可用：{reason}，结果可能不全）" for source, reason in search["unavailable"].items())
+    return {
+        "ok": True,
+        "status": "not-found",
+        "reason": search["reason"],
+        "message": f"按标题「{title}」{problem}，没有下载{gaps}。请改用 DOI 或更完整的标题。候选：{listing}",
+        "candidates": [{key: c[key] for key in ("title", "doi", "year", "score")} for c in candidates],
+        "unavailableSources": search["unavailable"],
+    }
 
 
 def arxiv_pdf(doi: str) -> str:
     match = re.search(r"arxiv[.:/](\d{4}\.\d{4,5})", doi, re.I)
     return f"https://arxiv.org/pdf/{match.group(1)}" if match else ""
+
+
+def arxiv_id(url: str) -> str:
+    """The arXiv identifier of an abstract or PDF link, without its version."""
+    match = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?", url, re.I)
+    return match.group(1) if match else ""
 
 
 def merge(*papers: dict[str, Any]) -> dict[str, Any]:
@@ -476,11 +612,12 @@ def autofill(page, institution: Institution, route: Route) -> str:
         return "not-a-login-page"
     if not credentials.supported():
         return "no-credentials"
-    if autologin_paused(institution, route):
-        return "cooldown"
+    # A missing account comes first: a pause left from a deleted account must not read as a rejection.
     account = credentials.lookup(institution.id, route.id)
     if account is None:
         return "no-credentials"
+    if autologin_paused(institution, route):
+        return "cooldown"
     password_selector = route.form.password or "input[type=password]"
     try:
         page.wait_for_selector(password_selector, state="visible", timeout=15_000)
@@ -551,6 +688,12 @@ def login_block(outcome: str, institution: Institution, route: Route) -> dict[st
         }
     if outcome == "needs-human":
         return {"status": "needs-human", "message": f"{where} 登录需要验证码或二次验证：窗口已置前，请用户完成后重试"}
+    if outcome == "submitted":
+        return {
+            "status": "needs-human",
+            "message": f"已提交 {where} 的账号密码，但 30 秒内仍未完成认证（可能需要二次验证，或登录页给出了提示）："
+            f"窗口已置前，请用户查看并完成后重试",
+        }
     return {"status": "needs-login", "message": f"{where} 未登录，且没有找到可自动填写的登录表单：调用 library_login"}
 
 
@@ -559,8 +702,10 @@ def ensure_logged_in(page, institution: Institution, route: Route) -> dict[str, 
     if route_logged_in(page, route):
         return None
     outcome = autofill(page, institution, route)
-    if outcome == "submitted" and wait_for_auth(page, route, 30):
-        return None
+    if outcome == "submitted":
+        if wait_for_auth(page, route, 30):
+            return None
+        front(page)
     return login_block(outcome, institution, route)
 
 
@@ -823,14 +968,22 @@ def action_fetch(request: dict[str, Any]) -> dict[str, Any]:
     title = (request.get("title") or "").strip()
     if not any((doi, url, title)):
         raise Failure("BAD_ARGS", "give at least one of doi, url or title")
+    if not doi and arxiv_id(url):
+        doi = f"10.48550/arXiv.{arxiv_id(url)}"
 
     paper: dict[str, Any] = {}
     if doi:
         paper = merge(crossref(doi), openalex(doi))
         paper.setdefault("doi", doi)
     elif title:
-        paper = crossref_title(title)
-        doi = paper.get("doi") or ""
+        search = find_by_title(title)
+        match = search["match"]
+        if match is None:
+            return title_not_found(title, search)
+        doi = match["doi"]
+        paper = merge(crossref(doi), openalex(doi), {"title": match["title"], "year": match["year"]})
+        paper.setdefault("doi", doi)
+        paper["titleMatch"] = match["score"]
     if url:
         paper = merge(paper, {"url": url})
     if not paper.get("url") and doi:
@@ -858,8 +1011,8 @@ def action_fetch(request: dict[str, Any]) -> dict[str, Any]:
                 "route": "cache",
             }
 
-    # Open access first: never buy a login for something free.
-    for candidate in [arxiv_pdf(doi), paper.get("pdfUrl") or ""]:
+    # Free first: the given link itself when it is a PDF, then open access. Never buy a login for something free.
+    for candidate, route_label in [(url, "direct"), (arxiv_pdf(doi), "open-access"), (paper.get("pdfUrl") or "", "open-access")]:
         if not candidate:
             continue
         try:
@@ -872,7 +1025,7 @@ def action_fetch(request: dict[str, Any]) -> dict[str, Any]:
                 "status": "downloaded",
                 "paper": paper,
                 "file": save_pdf(body, folder, paper),
-                "route": "open-access",
+                "route": route_label,
                 "pdfUrl": candidate,
             }
 
@@ -884,7 +1037,14 @@ def action_fetch(request: dict[str, Any]) -> dict[str, Any]:
         _browser, _context, page = attach(pw)
         attempts: list[dict[str, Any]] = []
         for route in routes:
-            result = fetch_via_route(page, institution, route, article_url, paper)
+            # One route's network or page failure is that route's result; the next route still runs.
+            result: dict[str, Any]
+            try:
+                result = fetch_via_route(page, institution, route, article_url, paper)
+            except Failure as error:
+                result = {"status": "failed", "code": error.code, "message": error.message}
+            except PlaywrightError as error:
+                result = {"status": "failed", "code": "BROWSER", "message": str(error)[:400]}
             if result.get("status") == "downloaded":
                 return {
                     "ok": True,
@@ -894,6 +1054,7 @@ def action_fetch(request: dict[str, Any]) -> dict[str, Any]:
                     "institution": institution.id,
                     "route": route.id,
                     "pdfUrl": result.get("pdfUrl"),
+                    "attempts": attempts,
                 }
             attempts.append({"route": route.id, **{k: v for k, v in result.items() if k != "bytes"}})
         return {
@@ -911,7 +1072,12 @@ def action_stop() -> dict[str, Any]:
     deadline = time.time() + 15
     while time.time() < deadline and cdp_alive():
         time.sleep(0.5)
-    return {"ok": True, "stopped": not cdp_alive()}
+    stopped = not cdp_alive()
+    # The host closes CDP only after it has acted on the stop file, so the file is spent once CDP is gone.
+    # A host still running keeps the file and stops when it next looks.
+    if stopped:
+        STOP.unlink(missing_ok=True)
+    return {"ok": True, "stopped": stopped}
 
 
 def dispatch(request: dict[str, Any]) -> dict[str, Any]:

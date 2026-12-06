@@ -12,6 +12,7 @@ The package is renamed from `dsh-scnu-access` to `dsh-library-access` and become
 - `library_setup`: the configured institutions and routes, stored usernames, invalid profile files, and the exact terminal command to store an account.
 - The `library-access` skill (`skill/SKILL.md`), registered when DSH provides the skills service: the retrieval ladder, what each status means, and how to onboard a new institution.
 - `library_fetch` reports `login-failed`.
+- `library_fetch` reports `not-found` with candidates for a title that does not name exactly one paper, and `failed` for a route that cannot be reached.
 
 ### Changed
 
@@ -20,6 +21,15 @@ The package is renamed from `dsh-scnu-access` to `dsh-library-access` and become
 - Data moves to `storages/dsh-library-access/`. On first start the cookies of `dsh-scnu-access` (or the older `dsh-scnu-library`) are imported.
 - A federated route now checks its login before the publisher's institutional login, so an expired SSO session is renewed instead of ending as `paywalled`.
 - Waiting for a manual login watches the current page instead of reloading the login page every few seconds.
+
+### Fixed
+
+- A title search no longer downloads a different paper. 0.1.1 took Crossref's first hit, so "Attention Is All You Need" fetched "Is Attention All You Need?". Titles are now normalized and compared against Crossref `query.title` and OpenAlex title search: every significant word must be present in nearly the same order, a title under three words never matches, and several matching works need a clear citation lead. A search source that does not answer (for example OpenAlex's shared daily quota, HTTP 429) is named in the result.
+- `route=auto` no longer stops at the first route that fails to load: the failure is recorded in `attempts` and the next route runs.
+- A URL that is itself a PDF (including an arXiv `abs`/`pdf` link) is saved directly instead of going through a login.
+- A deleted account with a leftover auto-login pause reports `needs-login`, not `login-failed`.
+- An auto-login that was submitted but did not finish reports that, instead of "no login form found".
+- `library_stop` removes the stop request once the browser host has exited.
 
 ## 0.1.1
 

@@ -1,7 +1,6 @@
 """The `setup` op: what the model sees about configuration, and never a password.
 
-agent.py imports Playwright at module level for the browser ops; `setup` opens
-no browser, so a stand-in module is enough here and the test runs without it.
+`setup` opens no browser; see support.py for how agent.py is imported.
 """
 
 from __future__ import annotations
@@ -10,25 +9,11 @@ import json
 import os
 import sys
 import tempfile
-import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
-LIB = Path(__file__).resolve().parent.parent / "lib"
-sys.path.insert(0, str(LIB))
-if "playwright.sync_api" not in sys.modules:
-    try:
-        import playwright.sync_api  # noqa: F401
-    except ImportError:
-        stand_in = types.ModuleType("playwright.sync_api")
-        stand_in.Error = Exception
-        stand_in.sync_playwright = None
-        sys.modules["playwright"] = types.ModuleType("playwright")
-        sys.modules["playwright.sync_api"] = stand_in
-
-import agent  # noqa: E402
-import credentials  # noqa: E402
+from support import LIB, agent, credentials
 
 
 def keys(value) -> set[str]:

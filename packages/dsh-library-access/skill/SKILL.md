@@ -1,7 +1,7 @@
 ---
 name: library-access
 description: 通过用户所在机构的校外访问路线（CARSI/Shibboleth/OpenAthens 联邦认证、WebVPN/EZproxy 代理）获取付费文献全文，并把任意新机构接入为一份 profile 的通用方法。
-whenToUse: 需要下载付费文献的 PDF；library_* 工具返回 needs-login、login-failed、needs-human 或 paywalled；用户想让插件支持一所新的学校或机构图书馆。
+whenToUse: 需要下载付费文献的 PDF；library_* 工具返回 not-found、needs-login、login-failed、needs-human、paywalled 或 failed；用户想让插件支持一所新的学校或机构图书馆。
 ---
 
 # 通过机构图书馆获取文献全文
@@ -10,7 +10,7 @@ whenToUse: 需要下载付费文献的 PDF；library_* 工具返回 needs-login�
 
 ## 1. 取全文的决策梯
 
-1. **确定文献**：优先用 DOI；只有标题时，交给 `library_fetch(title=…)` 先查 Crossref。
+1. **确定文献**：优先用 DOI。只有标题时，`library_fetch(title=…)` 会在 Crossref 和 OpenAlex 中检索，只有标题足够吻合、且只对应一篇文献时才下载；否则返回 `not-found` 和候选列表。直接给 PDF 链接时会先原样下载。
 2. **开放获取优先**：`library_fetch` 会先试 arXiv、OpenAlex 的开放获取链接和出版社的 `citation_pdf_url`。免费能拿到就不走登录。
 3. **机构路线**：`route=auto` 按 profile 中 `routes` 的顺序依次尝试；用户指定路线时只走那一条。每条路线需要登录时，会用用户已保存的账号自动登录。
 4. **看状态再行动**：一次只取一篇。对非 `downloaded` 的状态按下表处理，不要原样重复调用。
@@ -20,10 +20,12 @@ whenToUse: 需要下载付费文献的 PDF；library_* 工具返回 needs-login�
 | status | 含义 | 应对 |
 |---|---|---|
 | `downloaded` | 已保存到 `references/` | 把文件路径告诉用户。 |
+| `not-found` | 标题少于三个词（`too-short`）、对应多篇不同文献（`ambiguous`），或没有足够吻合的标题（`no-match`）；返回里有候选列表，`unavailableSources` 列出这次没能检索的数据源 | 把候选给用户确认，或改用 DOI、更完整的标题。不要自己挑一篇再取。 |
 | `needs-login` | 没有保存账号，或页面上没有可自动填写的登录表单 | 先调 `library_setup`。如果没有保存账号，把返回的 `credentialCommand` 原样交给用户，请用户在终端运行；录入后再取。也可以调 `library_login`，让用户在窗口里手动登录。 |
 | `login-failed` | 保存的账号被登录页拒绝，该路线 15 分钟内不再自动尝试 | 请用户检查账号后在终端重新录入（重新录入会解除暂停），或调 `library_login` 让用户手动登录。 |
 | `needs-human` | 遇到验证码、滑块、二次验证，或出版社的人机验证 | 告诉用户窗口已置前，请用户在窗口里完成，然后再调用一次。 |
 | `paywalled` | 已登录，但机构没有该资源的权限，或页面上没有 PDF 入口 | 如实告诉用户。可以换一条路线试，或建议走馆际互借、文献传递。 |
+| `failed` | 路线打不开（网络错误、页面加载超时等）；`route=auto` 时仍会继续尝试下一条路线，每条的结果在 `attempts` 里 | 告诉用户是哪条路线、什么错误。多半是网络问题（例如不在能访问校园网的环境），不要反复重试。 |
 
 **绝不**在对话里索要、复述或记录密码。账号只能由用户自己在终端里用 `credentialCommand` 录入，保存在 Windows 凭据管理器中。
 
