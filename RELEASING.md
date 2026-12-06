@@ -10,7 +10,7 @@ package:
 ```
 
 Examples: `dsh-turn-notify-v1.0.0`, `dsh-better-at-v0.3.0`,
-`dsh-session-delete-v1.0.3`, `dsh-scnu-access-v0.1.0`.
+`dsh-session-delete-v1.0.3`, `dsh-scnu-access-v0.1.1`.
 
 The tag version must equal the package's `package.json` version; the release
 workflow refuses a mismatch.
