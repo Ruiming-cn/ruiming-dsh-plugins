@@ -1,0 +1,43 @@
+{
+  "name": "dsh-library-access",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Off-campus library access for DeepSeek Harness as a general method: institution profiles (CARSI/Shibboleth federation, WebVPN/EZproxy proxies), one persistent visible Chrome, auto-login with an account stored once in the Windows Credential Manager, explicit human handoff for captchas.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ruiming-cn/ruiming-dsh-plugins.git",
+    "directory": "packages/dsh-library-access"
+  },
+  "homepage": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-library-access#readme",
+  "bugs": {
+    "url": "https://github.com/Ruiming-cn/ruiming-dsh-plugins/issues"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "lib/*.py",
+    "institutions/*.json",
+    "skill/*.md",
+    "cordis.patch.yml",
+    "docs/*.md",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check index.js && npm test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.5"
+  }
+}

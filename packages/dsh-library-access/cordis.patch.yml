@@ -1,7 +1,7 @@
-# dsh-scnu-access - DSH bundle patch.
+# dsh-library-access - DSH bundle patch.
 # The package must appear both in the profile's dependencies and in
 # dsh.profile.bundles; `dsh plugin add` maintains both. A missing bundles entry
 # means this patch is never applied.
 - insert:
-    - id: scnu-access
-      name: dsh-scnu-access
+    - id: library-access
+      name: dsh-library-access

@@ -20,7 +20,7 @@ jobs:
           - dsh-turn-notify
           - dsh-better-at
           - dsh-session-delete
-          - dsh-scnu-access
+          - dsh-library-access
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -38,7 +38,10 @@ jobs:
         working-directory: .
         run: git diff --exit-code -- packages/${{ matrix.package }}/lib/
       - name: Compile the Python helpers
-        if: matrix.package == 'dsh-scnu-access'
+        if: matrix.package == 'dsh-library-access'
         working-directory: .
-        run: python3 -m py_compile packages/dsh-scnu-access/lib/*.py
+        run: python3 -m py_compile packages/dsh-library-access/lib/*.py
+      - name: Run the Python unit tests
+        if: matrix.package == 'dsh-library-access'
+        run: python3 -m unittest discover -s tests
       - run: npm pack --dry-run

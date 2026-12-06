@@ -1,10 +1,10 @@
-"""dsh-scnu-access: persistent visible browser host.
+"""dsh-library-access: persistent visible browser host.
 
 One headed Chrome per DSH home, shared by every tool call of the plugin. The
 host owns the profile lock for its whole life, exposes CDP on a loopback port,
 and exits when the last window closes or the stop file appears.
 
-Usage: python host.py --port 9333 [--url https://lib.scnu.edu.cn/]
+Usage: python host.py --port 9333 [--url <institution home page>]
 """
 
 from __future__ import annotations
@@ -18,11 +18,13 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-DSH_HOME = Path(os.environ.get("DSH_HOME") or (Path.home() / ".dsh"))
-STORE = DSH_HOME / "storages" / "dsh-scnu-access"
-PROFILE = Path(os.environ.get("SCNU_ACCESS_PROFILE") or (STORE / "browser"))
-STATE = Path(os.environ.get("SCNU_ACCESS_STATE") or (STORE / "state.json"))
-LEGACY_STATE = DSH_HOME / "storages" / "dsh-scnu-library" / "state.json"
+from profiles import store_dir
+
+STORE = store_dir()
+PROFILE = Path(os.environ.get("LIBRARY_ACCESS_PROFILE") or (STORE / "browser"))
+STATE = Path(os.environ.get("LIBRARY_ACCESS_STATE") or (STORE / "state.json"))
+# Cookies of the plugin's earlier names, newest first: changing plugins must not mean logging in again.
+LEGACY_STATES = (STORE.parent / "dsh-scnu-access" / "state.json", STORE.parent / "dsh-scnu-library" / "state.json")
 STOP = STORE / "browser.stop"
 META = STORE / "host.json"
 
@@ -34,13 +36,13 @@ def log(message: str) -> None:
 def restore_cookies(context) -> None:
     """Put saved session cookies back into the fresh profile.
 
-    Chrome drops session cookies on exit, and the SCNU SSO/IdP session is often
+    Chrome drops session cookies on exit, and an SSO/IdP session is often
     exactly that, so the storage_state() copy is the only durable carrier. On
-    the first run the legacy dsh-scnu-library state is imported as well, which
-    saves a second login after the plugin split.
+    the first run the newest legacy state is imported instead, which saves a
+    second login after the plugin was renamed.
     """
-    for path in (STATE, LEGACY_STATE if not STATE.exists() else None):
-        if path is None or not path.exists():
+    for path in (STATE,) if STATE.exists() else LEGACY_STATES:
+        if not path.exists():
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -55,8 +57,8 @@ def restore_cookies(context) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=int(os.environ.get("SCNU_ACCESS_PORT") or 9333))
-    parser.add_argument("--url", default="https://lib.scnu.edu.cn/")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("LIBRARY_ACCESS_PORT") or 9333))
+    parser.add_argument("--url", default="")
     args = parser.parse_args()
 
     STORE.mkdir(parents=True, exist_ok=True)
@@ -66,7 +68,7 @@ def main() -> int:
     with sync_playwright() as pw:
         context = pw.chromium.launch_persistent_context(
             str(PROFILE),
-            channel=os.environ.get("SCNU_ACCESS_CHANNEL") or "chrome",
+            channel=os.environ.get("LIBRARY_ACCESS_CHANNEL") or "chrome",
             headless=False,
             accept_downloads=True,
             viewport={"width": 1440, "height": 920},

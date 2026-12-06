@@ -1,4 +1,9 @@
-# 设计说明：从一次实测到 dsh-scnu-access
+# 案例：华师实测
+
+> 本文记录插件还叫 `dsh-scnu-access` 时的一次实测。插件已通用化为 `dsh-library-access`：下文提到的华师入口、登录判定和 VPN 改写规则，现在写在 `institutions/scnu.json` 中；通用方法见 `skill/SKILL.md`。
+>
+> 第 6 节里的"不自动填密码"已被取代：现在由用户在终端把账号存进 Windows 凭据管理器，插件只在 profile 允许的 https 登录页上填写；验证码仍然交给人。
+
 
 2026-12-06 在本机（Windows + Chrome + DSH desktop profile）把华师图书馆两条
 校外访问路径都跑通，同一篇 IEEE 论文两条路各下一份。下面是实测事实与由它推出的
