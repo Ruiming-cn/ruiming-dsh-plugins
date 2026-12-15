@@ -12,7 +12,7 @@
  * costs a Host round trip.
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { SessionId } from '@deepseek-ai/dsh-session/types';
+import type { SessionId, SessionOrigin } from '@deepseek-ai/dsh-session/types';
 import type { BetterAtSessionIndex } from './contract.ts';
 /** Minimal structural face of `sessionQuery` used by this module (tests stub). */
 export interface SessionQueryLike {
@@ -22,7 +22,7 @@ export interface SessionQueryLike {
             cwd?: string;
             createdAt: number;
             parentSession?: SessionId;
-            origin?: 'subagent';
+            origin?: SessionOrigin;
         };
     }>>;
     readTitleSnapshots(ids: readonly string[], signal?: AbortSignal): Promise<Array<{

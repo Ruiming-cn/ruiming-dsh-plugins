@@ -25,6 +25,13 @@ test('contract: session entry schema accepts a scoped session', () => {
   assert.throws(() => betterAtSessionEntrySchema.parse({ sessionId: 's', label: 'L', createdAt: 1, mention: '' }))
 })
 
+test('contract: session entry schema accepts every DSH 0.3 session origin', () => {
+  const base = { sessionId: 's', label: 'L', createdAt: 1, mention: '@[L](dsh-session:czE)', archived: false }
+  for (const origin of ['subagent', 'side', 'rewind']) {
+    assert.equal(betterAtSessionEntrySchema.parse({ ...base, origin }).origin, origin)
+  }
+})
+
 test('contract: session entry schema requires the archived flag and a known origin', () => {
   const base = { sessionId: 's', label: 'L', createdAt: 1, mention: '@[L](dsh-session:czE)' }
   assert.throws(() => betterAtSessionEntrySchema.parse(base))

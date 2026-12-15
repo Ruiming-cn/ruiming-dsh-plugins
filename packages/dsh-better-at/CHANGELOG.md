@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 - 2026-12-15
+
+- Updated the DSH peer and development ranges and declared `engines.dsh` for
+  DeepSeek Harness 0.3.0-rc.2.
+- Accept DSH 0.3's new `side` and `rewind` session origins in the Host-to-client
+  index. They follow the ordinary session scope rules instead of being rejected
+  by the wire schema or mistaken for subagents; unknown origins are still refused.
+
 ## 0.3.0 - 2026-11-20
 
 - Added the custom `@` search scope, editable in **Settings → @ search scope**:

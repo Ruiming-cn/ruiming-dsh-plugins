@@ -33,16 +33,21 @@ test('buildSessionIndex: maps records, titles, cwd and mention', async () => {
   assert.match(result.entries[0]!.mention, /^@\[First\]\(dsh-session:/)
 })
 
-test('buildSessionIndex: carries archived state and subagent lineage', async () => {
+test('buildSessionIndex: carries archived state and every session origin', async () => {
   const ctx = fakeCtx([
     { header: { id: 's1', createdAt: 100 } },
     { header: { id: 'child', createdAt: 200, origin: 'subagent', parentSession: 's1' } },
+    { header: { id: 'side', createdAt: 300, origin: 'side', parentSession: 's1' } },
+    { header: { id: 'rewind', createdAt: 400, origin: 'rewind', parentSession: 's1' } },
   ], ['s1'])
   const result = await buildSessionIndex(ctx as never, new AbortController().signal)
+  assert.equal(result.entries.length, 4)
   assert.equal(result.entries[0]!.archived, true)
   assert.equal(result.entries[1]!.archived, false)
   assert.equal(result.entries[1]!.origin, 'subagent')
   assert.equal(result.entries[1]!.parentSession, 's1')
+  assert.equal(result.entries[2]!.origin, 'side')
+  assert.equal(result.entries[3]!.origin, 'rewind')
   assert.equal(result.entries[0]!.origin, undefined)
 })
 

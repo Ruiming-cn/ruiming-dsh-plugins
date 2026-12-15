@@ -5,7 +5,7 @@
 [![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-better-at)
 [![Awesome DSH Plugin](https://img.shields.io/badge/Awesome-DSH_Plugin-ff69b4?style=flat-square)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.3.0-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.0)
+[![Release](https://img.shields.io/badge/release-v0.3.1-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.1)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 `dsh-better-at` 保留 DSH 原生 `@` 引用行为——分层的工作区文件/文件夹引用与 DSH 会话引用——同时消除每次按键都请求 Host 的瓶颈。
@@ -46,7 +46,7 @@ DSH Host betterAt Remote
 
 ## 环境要求
 
-- DeepSeek Harness（DSH）Web 0.2.2-rc.5 或更新版本，且具备原生 `@` 引用 source。
+- DeepSeek Harness（DSH）Web 0.3.0-rc.2 或之后的稳定 0.3.x，且具备原生 `@` 引用 source。
 - 本地开发/构建需要 Node.js ≥ 22。
 
 ## 安装
@@ -54,7 +54,7 @@ DSH Host betterAt Remote
 从预构建的 Release 包安装（无需构建）：
 
 ```powershell
-dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.1/dsh-better-at-0.3.1.tgz
 ```
 
 从 monorepo 检出安装（`lib/` 已提交，安装时不触发构建）：
@@ -117,7 +117,7 @@ Host 插件通过 profile patch 提供两个索引设置：
 
 ## 兼容性说明
 
-- 已在 DeepSeek Harness 0.2.2-rc.5 上验证。Host 贡献使用 0.2.x 的严格 Typert codec 形式（`create()` 工厂）；仍期待 0.1.x `schema` 字段的旧版 Harness 不会注册该 Remote，此时插件回退到原生 `candidates` 路径。
+- 已在 DeepSeek Harness 0.3.0-rc.2 上验证，包括新增的 `side` 与 `rewind` 会话来源。Host 贡献使用严格的 Typert codec 形式（`create()` 工厂）；仍期待 0.1.x `schema` 字段的旧版 Harness 不会注册该 Remote，此时插件回退到原生 `candidates` 路径。
 - 浏览器集成使用与 `dsh-skill-fuzzy` 相同的 `inputTriggers.live.sources` 私有包装模式。若未来 Harness 改变内部结构，插件在 Remote 不可用时会自动降级到原生 `candidates` 路径。
 - 符号链接不会被索引或遍历，与原生文件引用搜索行为一致。
 - 当前会话已从 DSH 会话候选中排除，避免原生 session-reference 协议拒绝的自引用。
@@ -138,4 +138,3 @@ npm run check
 ## License
 
 [MIT](LICENSE)
-

@@ -77,7 +77,9 @@ var betterAtSessionEntrySchema = {
     const cwd = record.cwd;
     if (cwd !== void 0 && typeof cwd !== "string") reject(cwd, "has a non-string cwd");
     const origin = record.origin;
-    if (origin !== void 0 && origin !== "subagent") reject(origin, "has an unknown session origin");
+    if (origin !== void 0 && origin !== "subagent" && origin !== "side" && origin !== "rewind") {
+      reject(origin, "has an unknown session origin");
+    }
     const parentSession = record.parentSession;
     if (parentSession !== void 0 && (typeof parentSession !== "string" || parentSession.length === 0)) {
       reject(parentSession, "has an invalid parentSession");

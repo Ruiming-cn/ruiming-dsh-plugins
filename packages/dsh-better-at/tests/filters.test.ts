@@ -24,6 +24,8 @@ const entries: BetterAtSessionEntry[] = [
   session({ sessionId: 'child', createdAt: NOW, origin: 'subagent', parentSession: 'current' }),
   session({ sessionId: 'grandchild', createdAt: NOW, origin: 'subagent', parentSession: 'child' }),
   session({ sessionId: 'foreign', createdAt: NOW, origin: 'subagent', parentSession: 'other' }),
+  session({ sessionId: 'side', createdAt: NOW, origin: 'side', parentSession: 'other' }),
+  session({ sessionId: 'rewind', createdAt: NOW, origin: 'rewind', parentSession: 'archived' }),
 ]
 
 function scope(settings: Partial<BetterAtSettings> = {}) {
@@ -40,6 +42,8 @@ test('conversationSessions: follows nested subagent lineage from the current ses
   assert.ok(members.has('child'))
   assert.ok(members.has('grandchild'))
   assert.ok(!members.has('foreign'))
+  assert.ok(!members.has('side'))
+  assert.ok(!members.has('rewind'))
 })
 
 test('scopeSessions: never offers the current session', () => {
@@ -86,6 +90,8 @@ test('scopeSessions: keeps this conversation descendants and hides foreign subag
   assert.ok(ids.includes('child'))
   assert.ok(ids.includes('grandchild'))
   assert.ok(!ids.includes('foreign'))
+  assert.ok(ids.includes('side'), 'an unrelated side conversation is not a subagent')
+  assert.ok(ids.includes('rewind'), 'a rewind child is an ordinary session')
   const all = scope({ hideForeignSubagents: false }).map(entry => entry.sessionId)
   assert.ok(all.includes('foreign'))
 })

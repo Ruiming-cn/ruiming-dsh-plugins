@@ -5,7 +5,7 @@
 [![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-1f6feb?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/tree/main/packages/dsh-better-at)
 [![Awesome DSH Plugin](https://img.shields.io/badge/Awesome-DSH_Plugin-ff69b4?style=flat-square)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.3.0-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.0)
+[![Release](https://img.shields.io/badge/release-v0.3.1-2ea44f?style=flat-square)](https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/tag/dsh-better-at-v0.3.1)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 `dsh-better-at` keeps the native DSH `@` reference behavior — hierarchical
@@ -74,7 +74,7 @@ DSH Host betterAt Remote
 
 ## Requirements
 
-- DeepSeek Harness (DSH) Web 0.2.2-rc.5 or newer with the native `@` reference
+- DeepSeek Harness (DSH) Web 0.3.0-rc.2 or a later stable 0.3.x with the native `@` reference
   source available.
 - Node.js ≥ 22 for local development/building.
 
@@ -83,7 +83,7 @@ DSH Host betterAt Remote
 From the prebuilt release tarball (no build step):
 
 ```powershell
-dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile web add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.1/dsh-better-at-0.3.1.tgz
 ```
 
 From a monorepo checkout (`lib/` is committed, so no build runs on install):
@@ -159,8 +159,9 @@ The Host plugin accepts two indexing settings through the profile patch:
 
 ## Compatibility Notes
 
-- Verified against DeepSeek Harness 0.2.2-rc.5. The Host contribution uses the
-  0.2.x strict Typert codec form (`create()` factory); an older Harness that
+- Verified against DeepSeek Harness 0.3.0-rc.2, including the `side` and `rewind`
+  session origins. The Host contribution uses the strict Typert codec form
+  (`create()` factory); an older Harness that
   expects the 0.1.x `schema` field will not register the Remote, and the plugin
   then falls back to the native `candidates` path.
 - The browser integration intentionally uses the same private

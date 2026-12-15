@@ -13,7 +13,7 @@
  * general validator into the browser bundle.
  */
 import type { InvocationDescriptor, TypertSchema } from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId, SessionOrigin } from '@deepseek-ai/dsh-session/types'
 
 /** One indexed workspace entry (a file or a directory), with display paths. */
 export interface BetterAtFileEntry {
@@ -36,8 +36,8 @@ export interface BetterAtSessionEntry {
   readonly cwd?: string
   readonly createdAt: number
   readonly mention: string
-  /** Durable coarse origin: present only for a session created as a subagent child. */
-  readonly origin?: 'subagent'
+  /** Durable coarse origin: subagent child, side conversation, or rewind child. */
+  readonly origin?: SessionOrigin
   /** Direct creator of a subagent session; absent for top-level sessions and forks. */
   readonly parentSession?: SessionId
   /** Whether the workspace registry currently archives this session. */
@@ -117,7 +117,9 @@ export const betterAtSessionEntrySchema: TypertSchema<BetterAtSessionEntry> = {
     const cwd = record.cwd
     if (cwd !== undefined && typeof cwd !== 'string') reject(cwd, 'has a non-string cwd')
     const origin = record.origin
-    if (origin !== undefined && origin !== 'subagent') reject(origin, 'has an unknown session origin')
+    if (origin !== undefined && origin !== 'subagent' && origin !== 'side' && origin !== 'rewind') {
+      reject(origin, 'has an unknown session origin')
+    }
     const parentSession = record.parentSession
     if (parentSession !== undefined && (typeof parentSession !== 'string' || parentSession.length === 0)) {
       reject(parentSession, 'has an invalid parentSession')
