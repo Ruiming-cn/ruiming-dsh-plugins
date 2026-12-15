@@ -9,8 +9,8 @@ package:
 <package>-v<version>
 ```
 
-Examples: `dsh-turn-notify-v1.0.0`, `dsh-better-at-v0.3.0`,
-`dsh-session-delete-v1.0.3`, `dsh-library-access-v0.2.0`.
+Examples: `dsh-turn-notify-v1.0.1`, `dsh-better-at-v0.3.1`,
+`dsh-session-delete-v1.1.1`, `dsh-library-access-v0.2.1`.
 
 The tag version must equal the package's `package.json` version; the release
 workflow refuses a mismatch.
@@ -31,8 +31,8 @@ workflow refuses a mismatch.
 5. Create and push the tag:
 
    ```powershell
-   git tag dsh-better-at-v0.3.1
-   git push origin dsh-better-at-v0.3.1
+   git tag dsh-better-at-v0.3.2
+   git push origin dsh-better-at-v0.3.2
    ```
 
 6. The `Release` workflow checks the version, builds and packs the package, and
@@ -40,7 +40,7 @@ workflow refuses a mismatch.
 7. Verify the asset:
 
    ```powershell
-   gh release view dsh-better-at-v0.3.1 --repo Ruiming-cn/ruiming-dsh-plugins --json assets
+   gh release view dsh-better-at-v0.3.2 --repo Ruiming-cn/ruiming-dsh-plugins --json assets
    ```
 
 ## Manual fallback

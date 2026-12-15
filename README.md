@@ -13,21 +13,21 @@ releases.
 
 ## Install
 
-Prerequisite: DeepSeek Harness `0.2.2-rc.5` or newer. Restart the GUI after
+Prerequisite: DeepSeek Harness `0.3.0-rc.2` or a later stable `0.3.x`. Restart the GUI after
 installing a plugin.
 
 ```powershell
 # Windows turn notifications
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.0/dsh-turn-notify-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.1/dsh-turn-notify-1.0.1.tgz
 
 # Custom @ search scope
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.1/dsh-better-at-0.3.1.tgz
 
 # Delete session menu row
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.0/dsh-session-delete-1.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.1/dsh-session-delete-1.1.1.tgz
 
 # Library full-text access (institution profiles)
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.1/dsh-library-access-0.2.1.tgz
 ```
 
 A local checkout works too: point `dsh plugin add` at the package directory, for
@@ -70,7 +70,7 @@ helpers are syntax-checked and their unit tests run there; a real fetch needs Wi
 ## Releases
 
 Releases are tag-driven, with one tag per package:
-`<package>-v<version>` (for example `dsh-better-at-v0.3.0`). Pushing the tag
+`<package>-v<version>` (for example `dsh-better-at-v0.3.1`). Pushing the tag
 builds, checks and packs that package, then creates a GitHub release with the
 tarball attached. See [RELEASING.md](RELEASING.md).
 

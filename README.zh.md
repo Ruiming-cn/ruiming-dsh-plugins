@@ -11,20 +11,20 @@
 
 ## 安装
 
-前置条件：DeepSeek Harness `0.2.2-rc.5` 或更高。安装后重启 GUI。
+前置条件：DeepSeek Harness `0.3.0-rc.2` 或之后的稳定 `0.3.x`。安装后重启 GUI。
 
 ```powershell
 # Windows 轮次通知
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.0/dsh-turn-notify-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-turn-notify-v1.0.1/dsh-turn-notify-1.0.1.tgz
 
 # 自定义 @ 搜索范围
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.0/dsh-better-at-0.3.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-better-at-v0.3.1/dsh-better-at-0.3.1.tgz
 
 # 删除会话菜单项
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.0/dsh-session-delete-1.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.1/dsh-session-delete-1.1.1.tgz
 
 # 华师图书馆全文访问
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.1/dsh-library-access-0.2.1.tgz
 ```
 
 也可以从本地检出安装：把 `dsh plugin add` 指向包目录，例如 `packages/dsh-better-at`。DSH GUI 的“插件”页同样可以安装这些目录。
@@ -57,7 +57,7 @@ CI 在 Node.js 24 上按包跑 matrix。图书馆包的 Python 部分做语法�
 
 ## 发布
 
-发布由标签驱动，每个包一个标签：`<package>-v<version>`（例如 `dsh-better-at-v0.3.0`）。推送标签后会构建、检查、打包该包，并创建附带 tarball 的 GitHub release。详见 [RELEASING.md](RELEASING.md)。
+发布由标签驱动，每个包一个标签：`<package>-v<version>`（例如 `dsh-better-at-v0.3.1`）。推送标签后会构建、检查、打包该包，并创建附带 tarball 的 GitHub release。详见 [RELEASING.md](RELEASING.md)。
 
 ## 许可证
 
