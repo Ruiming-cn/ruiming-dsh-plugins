@@ -1,6 +1,6 @@
 {
   "name": "dsh-library-access",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Off-campus library access for DeepSeek Harness as a general method: institution profiles (CARSI/Shibboleth federation, WebVPN/EZproxy proxies), one persistent visible Chrome, auto-login with an account stored once in the Windows Credential Manager, explicit human handoff for captchas.",
@@ -38,6 +38,6 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.5"
+    "dsh": "^0.3.0-rc.2"
   }
 }

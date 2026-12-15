@@ -74,7 +74,7 @@ DeepSeek Harness 插件：通过**所在机构的校外访问路线**获取付�
 ## 安装
 
 ```powershell
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.0/dsh-library-access-0.2.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-library-access-v0.2.1/dsh-library-access-0.2.1.tgz
 ```
 
 或从 monorepo 检出安装：

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 - 2026-12-15
+
+- Verified the existing six tools and the `library-access` skill against DeepSeek
+  Harness 0.3.0-rc.2; the compatibility declaration now targets that release.
+
 ## 0.2.0
 
 The package is renamed from `dsh-scnu-access` to `dsh-library-access` and becomes a general method for any institution.
