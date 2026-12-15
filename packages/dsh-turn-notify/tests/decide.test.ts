@@ -122,6 +122,8 @@ test('an abort distinguishes the human from a parent or hook', () => {
     [{ kind: 'user' }, 'aborted-user'],
     [{ kind: 'parent' }, 'aborted-other'],
     [{ kind: 'hook', reason: 'stop' }, 'aborted-other'],
+    [{ kind: 'disposed' }, 'aborted-other'],
+    [{ kind: 'legacy' }, 'aborted-other'],
   ]
   for (const [cause, kind] of causes) {
     const decider = createDecider()
@@ -143,6 +145,17 @@ test('a subagent session never notifies', () => {
   assert.equal(decider.decide(turnEnd({ kind: 'completed' }), subagent), null)
   assert.equal(decider.decide(askCall(JSON.stringify({ questions: [{ question: 'Why?' }] })), subagent), null)
   assert.equal(decider.decide(event('approval/asked', { toolName: 'Bash' }), subagent), null)
+})
+
+test('side and rewind sessions are human-facing and notify like ordinary sessions', () => {
+  for (const origin of ['side', 'rewind'] as const) {
+    const decider = createDecider()
+    const other: SessionLike = { id: `session-${origin}`, header: { origin } }
+    decider.decide(event('turn/start', { turn: 1 }), other)
+    decider.decide(humanPrompt, other)
+    assert.equal(decider.decide(turnEnd({ kind: 'completed' }), other)?.kind, 'completed')
+    assert.equal(decider.decide(event('approval/asked', { toolName: 'Bash' }), other)?.kind, 'approval')
+  }
 })
 
 test('the same kind collapses inside the dedupe window and returns afterwards', () => {

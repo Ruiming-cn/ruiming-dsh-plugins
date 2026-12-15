@@ -16,12 +16,14 @@ test('the package manifest is installable as a dsh bundle', () => {
   const manifest = json('../package.json') as {
     name: string
     version: string
+    engines: { node: string; dsh: string }
     dsh: { bundle?: { patch?: string }; client?: { platform?: string; inject?: string[] } }
     exports: Record<string, unknown>
     files: string[]
   }
   assert.equal(manifest.name, 'dsh-turn-notify')
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/)
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.2')
   assert.equal(manifest.dsh.bundle?.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client?.platform, 'web')
   assert.deepEqual(manifest.dsh.client?.inject, ['@deepseek-ai/dsh-client-locale'])

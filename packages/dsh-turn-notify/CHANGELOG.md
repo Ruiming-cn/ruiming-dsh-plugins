@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 - 2026-12-15
+
+- Updated the DSH development dependency and declared `engines.dsh` for DeepSeek
+  Harness 0.3.0-rc.2.
+- Verified the existing Session-event rules against 0.3: `side` and `rewind`
+  sessions notify like ordinary human-facing sessions, subagents stay silent, and
+  the new cancellation causes follow the non-user abort path.
+
 ## 1.0.0 — 2026-11-20
 
 Rewritten from the 2026-08 prototype. The prototype compiled its own notifier
