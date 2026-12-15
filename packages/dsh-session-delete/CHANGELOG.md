@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 - 2026-12-15
+
+- Declared and verified DSH 0.3.0-rc.2 compatibility. The delete path still moves
+  the whole session directory, so every stored format generation goes to the
+  trash with it.
+- Accept legacy bare-UUID session IDs already present in DSH's stored corpus,
+  in addition to the current `session-<uuid>` identities.
+
 ## 1.1.0
 
 ### Fixed

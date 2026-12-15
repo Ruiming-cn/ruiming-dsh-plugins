@@ -46,7 +46,7 @@ A session whose work is still running is refused: stop the turn or job and delet
 From the prebuilt release tarball:
 
 ```powershell
-dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.0/dsh-session-delete-1.1.0.tgz
+dsh plugin --profile <profile> add https://github.com/Ruiming-cn/ruiming-dsh-plugins/releases/download/dsh-session-delete-v1.1.1/dsh-session-delete-1.1.1.tgz
 ```
 
 From a monorepo checkout:

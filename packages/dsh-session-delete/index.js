@@ -25,11 +25,11 @@ import { setTimeout as delay } from 'node:timers/promises'
 export const inject = ['connection', 'sessionPersistence', 'storageDomain', 'workspaceRegistry']
 
 const DELETE_PATH = '/api/session-delete/delete'
-/** Sidebar Session identity; also a safe single path segment after `encodeSegment`. */
-const SESSION_ID = /^session-[A-Za-z0-9-]+$/
+/** Current `session-<uuid>` identities and legacy bare UUIDs already in the stored corpus. */
+const SESSION_ID = /^(?:session-[A-Za-z0-9-]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
 const TRASH = 'session-trash'
 /** Trash entry name: `<timestamp>-<session id>`, see {@link timestamp}. */
-const TRASH_ENTRY = /^\d{8}T\d{9}Z-(session-[A-Za-z0-9-]+)$/
+const TRASH_ENTRY = /^\d{8}T\d{9}Z-((?:session-[A-Za-z0-9-]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))$/i
 /** Antivirus and search indexers briefly hold a freshly written log on Windows, so `rename` fails fast. */
 const TRANSIENT_MOVE_CODES = new Set(['EPERM', 'EBUSY', 'EACCES'])
 const MOVE_RETRY_DELAYS_MS = [100, 200, 400, 800]

@@ -233,6 +233,39 @@ test('deletes an already archived session and leaves no archive entry', async ()
   await fs.rm(fixtureRoot.root, { recursive: true, force: true })
 })
 
+test('deletes a legacy session stored under a bare UUID', async () => {
+  const fixtureRoot = await fixture()
+  const sessionId = '27c4ba36-9acf-4559-849d-0636f9de4ade'
+  const { routes, registry, sessionDir } = hostContext(fixtureRoot, sessionId)
+  await writeSession(sessionDir)
+
+  const result = await post(routes, { sessionId })
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { ok: true })
+  assert.equal(existsSync(sessionDir), false)
+  assert.equal(accounted(registry, sessionId), false)
+  assert.equal(registry.archivedSessionIds.includes(sessionId), false)
+  await fs.rm(fixtureRoot.root, { recursive: true, force: true })
+})
+
+test('moves every format generation out with the session directory', async () => {
+  const fixtureRoot = await fixture()
+  const sessionId = 'session-generations'
+  const { routes, sessionDir } = hostContext(fixtureRoot, sessionId)
+  await writeSession(sessionDir)
+  await fs.writeFile(join(sessionDir, 'session.jsonl'), 'old generation')
+  await fs.writeFile(join(sessionDir, 'session.v3.jsonl'), 'older generation')
+
+  const result = await post(routes, { sessionId })
+  assert.equal(result.status, 200)
+  assert.equal(existsSync(sessionDir), false)
+  const entries = await fs.readdir(join(fixtureRoot.root, 'session-trash'))
+  assert.equal(entries.length, 1)
+  const moved = join(fixtureRoot.root, 'session-trash', entries[0])
+  assert.deepEqual((await fs.readdir(moved)).sort(), ['manifest.json', 'session.jsonl', 'session.v3.jsonl', 'session.v4.jsonl.zstd'])
+  await fs.rm(fixtureRoot.root, { recursive: true, force: true })
+})
+
 test('keeps a session that is still live in this process archived until DSH restarts', async () => {
   const fixtureRoot = await fixture()
   const sessionId = 'session-live'
